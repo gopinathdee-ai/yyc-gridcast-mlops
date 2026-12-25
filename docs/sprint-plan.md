@@ -16,7 +16,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 | 0 | Planning | Requirements first | Done (approved 2026-12-24) |
 | 1 | Setup and early risk tests | Reproducible environments and secrets | Done (2026-12-24) |
 | 2 | Data pipeline | Point-in-time data and validation | Done (2026-12-24) |
-| 3 | Baseline and evaluation | Benchmarks and data versioning | Not started |
+| 3 | Baseline and evaluation | Benchmarks and data versioning | Done (2026-12-24) |
 | 4 | First model | Experiment tracking | Not started |
 | 5 | Registry and promotion | Gated releases and rollback | Not started |
 | 6 | Replay | Simulating production | Not started |
@@ -48,6 +48,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 - **You run:** a backtest that prints baseline error, and AESO's labelled as C2 requires.
 - **Done when:** the number to beat is known and the dataset can be restored from its version.
 - **Experiment:** find the baseline's worst week and work out why.
+- **Result (2024–2025, issued 08:00):** baseline MAE 310 MW (MAPE 3.00%). AESO's latest revision: 34 MW.
 
 ### Sprint 4: first model
 - **Build:** features, LightGBM training, MLflow logging to Neon.

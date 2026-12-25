@@ -12,7 +12,8 @@ __pycache__/
 mlruns/
 mlflow.db
 # Raw AESO data must never be committed
-data/
+# data/training/ is ignored by data/.gitignore, which DVC maintains
+data/*.json
 *.csv
 *.parquet
 node_modules/

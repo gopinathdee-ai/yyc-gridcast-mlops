@@ -26,6 +26,10 @@ Copy-Item .env.example .env   # only if you have no .env yet; then fill it in
 .\.venv\Scripts\python.exe -m gridcast.backfill     # load history into Neon (safe to re-run)
 .\.venv\Scripts\python.exe -m gridcast.quality      # missing hours and odd values
 .\.venv\Scripts\python.exe -m gridcast.show --as-of "2024-01-12 08:00"   # what was known then
+.\.venv\Scripts\python.exe -m gridcast.backtest     # baseline and AESO error, 2024-2025
+.\.venv\Scripts\python.exe -m gridcast.snapshot     # write the training data files
+.\.venv\Scripts\dvc.exe status                      # do the files match the committed version?
+.\.venv\Scripts\dvc.exe pull                        # restore them from local storage
 ```
 
 ## Hosted API (Vercel)
@@ -33,3 +37,11 @@ Copy-Item .env.example .env   # only if you have no .env yet; then fill it in
 The Vercel project uses **Root Directory** `api` and needs no environment variables yet. Check it at `/health`.
 
 LightGBM does not run on Vercel (its servers lack `libgomp.so.1`), so the API only serves stored results.
+
+## Data versions (DVC)
+
+Git holds `data/training.dvc`, a fingerprint of the training data. The data stays on the owner's PC, because publishing it would publish AESO data. Set the storage folder once:
+
+```powershell
+.\.venv\Scripts\dvc.exe remote add --local -d laptop C:\MyApps\gridcast-dvc-store
+```
