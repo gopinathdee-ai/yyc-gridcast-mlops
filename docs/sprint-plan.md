@@ -44,7 +44,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 - **Experiment:** inspect the data as of 08:00 and 09:00 on one day and compare.
 
 ### Sprint 3: baseline and evaluation
-- **Build:** same-hour-last-week baseline; scoring by hour ahead, season and holiday; versioned training snapshot with DVC.
+- **Build:** same-hour-last-week baseline; scoring by hour ahead, season and holiday; versioned training snapshot with DVC. Scoring leaves out 2026 unless the final test is asked for (M5).
 - **You run:** a backtest that prints baseline error, and AESO's labelled as C2 requires.
 - **Done when:** the number to beat is known and the dataset can be restored from its version.
 - **Experiment:** find the baseline's worst week and work out why.

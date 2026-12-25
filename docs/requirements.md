@@ -86,6 +86,7 @@ Alberta reportedly moved to permanent UTC−6 in June 2026; AESO's data shows no
 - **M2 Live:** runs on current data and stores what it fetched.
 - **M3** Replay and live results are kept in separate database schemas. Each replay has a run ID.
 - **M4** Replay limitation: it uses the latest values of actual demand, since earlier versions of history are not available.
+- **M5** Hold-out: 2026 is the final test. Model choices and settings (inputs, training options, promotion and retraining thresholds) are tried and compared on data before 1 January 2026 only. Replay still runs to today, and automatic retraining and promotion work as usual inside 2026, but its scores are not used to choose anything. Run the final test once, after the design is frozen; if something is changed because of it, say so wherever the 2026 result is reported.
 
 ### 4.4 Comparison with AESO
 

@@ -31,6 +31,7 @@ Before Sprint 5, explain why MLflow's Model Registry is not used, what the owner
 - Every pipeline step takes an as-of time and reads data only through the as-of access layer.
 - AESO's forecast is never a model input and never decides promotion.
 - Replay and live results stay in separate schemas.
+- 2026 is a hold-out: never choose a model or setting from 2026 scores (requirements M5).
 - Store UTC. Use `America/Edmonton` with pinned `tzdata`. Alberta is permanently UTC−6 from mid-2026; earlier years change clocks.
 - Live promotion needs the owner's approval by default.
 - LightGBM does not run on Vercel: never add it to `api/`.
