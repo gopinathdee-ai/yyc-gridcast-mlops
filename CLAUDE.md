@@ -9,6 +9,13 @@ A non-commercial MLOps learning project: forecast Alberta Internal Load for the 
 
 Before Sprint 5, explain why MLflow's Model Registry is not used, what the owner would miss learning, and whether it can be used at zero cost.
 
+## Commands (PowerShell, from the repository root)
+
+- Python 3.14.3 in `.venv`; versions pinned in `requirements.txt` (pandas < 3).
+- Setup check: `.\.venv\Scripts\python.exe -m gridcast.check`
+- Tests and lint: `.\.venv\Scripts\python.exe -m pytest` and `.\.venv\Scripts\ruff.exe check .`
+- Installs are slow on this PC (over 10 minutes for a full one).
+
 ## Working with the owner
 
 - They want to learn MLOps and do not write code; you do.

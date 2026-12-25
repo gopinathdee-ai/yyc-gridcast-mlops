@@ -22,30 +22,34 @@ Learn MLOps by building an app that forecasts Alberta electricity demand for the
 
 ## 3. Data sources
 
-Checked on 2026-12-24. "Unverified" items are tested in Sprint 1 or 2.
+Checked on 2026-12-24, including with our API key. "Unverified" items are tested later.
 
 ### 3.1 AESO Actual Forecast Report
 
 - `GET https://apimgw.aeso.ca/public/actualforecast-api/v1/load/albertaInternalLoad`
 - Parameters `startDate` and optional `endDate` (`yyyy-MM-dd`); key in the `API-KEY` header.
 - Fields: `begin_datetime_utc`, `begin_datetime_mpt`, `alberta_internal_load`, `forecast_alberta_internal_load`.
-- History from 2000-01-01. Data changes about once an hour; responses are cached for 5 minutes.
+- History from 2000-01-01 (actual and forecast). Data changes about once an hour; responses are cached for 5 minutes.
+- One request returned 366 days; 732 days was refused (HTTP 400). Fetch in blocks of a year or less.
+- The API returns future forecasts: at 20:42, today plus the next two full days.
+- UTC and local timestamps agree across the 2025 and 2026 clock changes; from 2026-11-01 the offset stays −6.
 - Actual demand appears after each hour ends. Data is unreconciled.
 - AESO says the forecast is produced about 7:00 AM. It is **also revised during the day**: on 2026-12-24, 14 of 30 values changed in about 70 minutes.
-- The public web report showed all of today plus the first 6 hours of tomorrow.
-- Unverified: maximum date range per request, rate limit, whether the API returns future hours, what is published at 8 AM.
+- The public web report shows less of the future than the API (today plus 6 hours), so the app uses the API.
+- Unverified: rate limit, and how far ahead the API reaches at 8 AM.
 - Terms: non-commercial, personal or educational use; keep copyright notices; other use needs written permission ([terms](https://www.aeso.ca/legal/)). They do not mention the API specifically.
 
 ### 3.2 Open-Meteo
 
 | API | Use here | Coverage for Calgary (temperature) |
 |---|---|---|
-| Previous Runs | Training and replay: forecasts as issued 1 or 2 days earlier | GFS from 2021-03-24 (about 500 missing hours); Canadian GEM from 2024-01-19 |
+| Previous Runs | Training and replay: forecasts as issued 1 or 2 days earlier | GFS **temperature only** from 2021-03-24; GFS humidity, wind, solar and cloud from 2024-01-19. No day-ahead GFS values for 48 hours in December 2023 or for 1–18 January 2024 |
 | Forecast | Live mode | Current |
 | Historical Forecast | Not used for scoring: it stitches very short-range forecasts, so it is optimistic | From 2018 (GFS) |
 
 - Free limits: 10,000 calls a day, 5,000 an hour, 600 a minute. Non-commercial only; credit required (CC BY 4.0).
-- Unverified: that variables other than temperature go back as far in Previous Runs, and the exact meaning of the "previous day" offsets.
+- Stitched Historical Forecast has no gaps for temperature, wind or solar since 2018.
+- Unverified: the exact meaning of the "previous day" offsets. The archive can respond very slowly, so backfills must retry.
 
 ### 3.3 Alberta time
 
@@ -75,7 +79,10 @@ Alberta reportedly moved to permanent UTC−6 in June 2026; AESO's data shows no
 
 ### 4.3 Modes
 
-- **M1 Replay:** steps through history one issue time at a time, running the same code as live. Default period: 2024-01-01 onward, with earlier data (from April 2021) for the first training.
+- **M1 Replay:** steps through history one issue time at a time, running the same code as live, with the same as-of rules.
+  - Initial training data: March 2021 (weather starts on the 24th) to December 2023. Under P1 and P2 the first model trains on data up to early December and is judged on the last 28 days of 2023.
+  - Replay: 1 January 2024 to yesterday. The first replay is possible in Sprint 6.
+  - **Open decision (before Sprint 2 ends):** how to handle the weather limits in 3.2. Proposed: keep these dates; use temperature as the only weather input at first; fill 1–18 January 2024 and the December gap from Historical Forecast, mark those rows, and label their scores as optimistic.
 - **M2 Live:** runs on current data and stores what it fetched.
 - **M3** Replay and live results are kept in separate database schemas. Each replay has a run ID.
 - **M4** Replay limitation: it uses the latest values of actual demand, since earlier versions of history are not available.
@@ -148,7 +155,7 @@ Why this way:
 
 | Tool | Decision |
 |---|---|
-| Python in a virtual environment, pinned versions | Yes. **3.14.3** being tried first; 3.12 is the fallback |
+| Python in a virtual environment, pinned versions | **Python 3.14.3**, exact versions in `requirements.txt`. **pandas 2.3.3**: Evidently 0.7.23 fails with pandas 3. Vercel lets us choose 3.14, not the exact patch version |
 | LightGBM, MLflow, FastAPI, GitHub Actions, Evidently | Yes |
 | DVC | Keep, in a small role. It teaches data versioning but the app would work without it |
 | Prefect | **No.** Command-line steps run by GitHub Actions are enough |
@@ -159,11 +166,11 @@ Why this way:
 
 | Risk | Plan |
 |---|---|
-| LightGBM may fail on Vercel (a missing system library, reported by one project) | Test in Sprint 1. The API does not need LightGBM to serve stored results |
+| LightGBM may fail on Vercel (a missing system library, reported by one project) | Test app in `api/`; deployment result pending. The API does not need LightGBM to serve stored results |
 | GitHub schedules can run late | Issue time is passed in; late runs are marked (C4) |
 | GitHub disables schedules in public repositories after 60 days without activity | Dashboard shows age of last run; re-enable by hand |
-| Neon free plan (about 1 GB per project, limited compute hours) | Expected data is well within it; verify the current limits in Sprint 1 |
-| AESO may not publish future hours through the API | Fall back to the public web report |
+| Neon free plan (its FAQ lists 1 GB storage and 100 compute-hours a month per project) | 7.8 MB used now; expected data is well within it |
+| AESO may publish less at 8 AM than we saw in the evening | The hour count is shown with every comparison (C1) |
 | AESO terms do not address redistribution through apps | Limited display only (D3). Ask info@aeso.ca if in doubt |
 
 ## 9. Defaults I chose (change any)
@@ -172,7 +179,7 @@ Why this way:
 |---|---|
 | Weather locations | Calgary, Edmonton, Fort McMurray, Red Deer, Lethbridge, Grande Prairie, Medicine Hat, weighted roughly by population |
 | Weather model | GFS, for the longer history; GEM is a later experiment |
-| Weather inputs | Temperature, humidity, wind, solar radiation, cloud |
+| Weather inputs | Proposed: temperature only at first (see M1); humidity, wind, solar and cloud as a later experiment |
 | Issue time | 08:00 Alberta, once a day |
 | Replay start | 2024-01-01 |
 | Judging window / required improvement | 28 days / 2% |

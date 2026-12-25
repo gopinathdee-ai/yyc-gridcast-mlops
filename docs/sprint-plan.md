@@ -14,7 +14,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 | # | Sprint | MLOps concept | Status |
 |---|---|---|---|
 | 0 | Planning | Requirements first | Done (approved 2026-12-24) |
-| 1 | Setup and early risk tests | Reproducible environments and secrets | **In progress**: checking Python 3.14 |
+| 1 | Setup and early risk tests | Reproducible environments and secrets | **In progress**: code built; Vercel test pending |
 | 2 | Data pipeline | Point-in-time data and validation | Not started |
 | 3 | Baseline and evaluation | Benchmarks and data versioning | Not started |
 | 4 | First model | Experiment tracking | Not started |
@@ -37,6 +37,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 
 ### Sprint 2: data pipeline
 - **Build:** database tables; backfill of demand, AESO forecast and weather forecasts; the as-of access layer (T1–T6); data quality checks; time-change tests.
+- **You decide:** how to handle the weather gaps (requirements M1).
 - **You run:** a backfill, then an inspection command for any as-of time.
 - **Done when:** history is loaded, missing hours are reported, and tests show nothing later than the as-of time is returned.
 - **Experiment:** inspect the data as of 08:00 and 09:00 on one day and compare.
@@ -60,7 +61,8 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 - **Experiment:** set the required improvement to 0% and then 10%.
 
 ### Sprint 6: replay
-- **Build:** replay loop with run IDs, automatic promotion, separate schema.
+- **This is the first sprint where you can run a replay.** Sprints 3 and 4 give backtests of single periods.
+- **Build:** replay loop with run IDs, automatic promotion, separate schema. A candidate is trained every 28 simulated days until Sprint 7 adds the real triggers.
 - **You run:** a replay from 2024 to now.
 - **Done when:** daily forecasts, scores and promotion decisions are stored, and live tables are untouched.
 - **Experiment:** compare daily with hourly issue times over one month.
