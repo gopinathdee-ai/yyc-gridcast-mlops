@@ -14,7 +14,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 | # | Sprint | MLOps concept | Status |
 |---|---|---|---|
 | 0 | Planning | Requirements first | Done (approved 2026-12-24) |
-| 1 | Setup and early risk tests | Reproducible environments and secrets | **In progress**: code built; Vercel test pending |
+| 1 | Setup and early risk tests | Reproducible environments and secrets | Done (2026-12-24) |
 | 2 | Data pipeline | Point-in-time data and validation | Not started |
 | 3 | Baseline and evaluation | Benchmarks and data versioning | Not started |
 | 4 | First model | Experiment tracking | Not started |
@@ -33,7 +33,8 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 - **You do first:** AESO key and Neon connection string in `.env`; create a free Vercel account.
 - **You run:** a setup check that reports OK or failed for Neon, AESO and Open-Meteo.
 - **Done when:** all three pass, we know whether LightGBM works on Vercel, and the AESO unknowns are recorded in the requirements.
-- **Experiment:** remove your key from `.env` and see how the check fails.
+- **Experiment:** set a wrong key for one run and see how the check fails.
+- **Result:** all three checks pass. LightGBM does not run on Vercel, so the hosted API only serves stored results.
 
 ### Sprint 2: data pipeline
 - **Build:** database tables; backfill of demand, AESO forecast and weather forecasts; the as-of access layer (T1–T6); data quality checks; time-change tests.

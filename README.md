@@ -25,6 +25,8 @@ Copy-Item .env.example .env   # only if you have no .env yet; then fill it in
 .\.venv\Scripts\python.exe -m pytest                # tests (no network, no secrets)
 ```
 
-## Test LightGBM on Vercel
+## Hosted API (Vercel)
 
-In Vercel, import this repository, set **Root Directory** to `api`, and deploy. No environment variables are needed. Then open `/health/lightgbm` on the deployed address: `"ok": true` means LightGBM works there.
+The Vercel project uses **Root Directory** `api` and needs no environment variables yet. Check it at `/health`.
+
+LightGBM does not run on Vercel (its servers lack `libgomp.so.1`), so the API only serves stored results.

@@ -5,7 +5,7 @@ A non-commercial MLOps learning project: forecast Alberta Internal Load for the 
 - Requirements: [docs/requirements.md](docs/requirements.md)
 - Sprint plan and progress tracker: [docs/sprint-plan.md](docs/sprint-plan.md)
 
-**Current state:** documents approved 2026-12-24. Sprint 1 only is approved and in progress; wait for approval before each later sprint.
+**Current state:** documents approved 2026-12-24. Sprint 1 is done. Wait for approval before each later sprint.
 
 Before Sprint 5, explain why MLflow's Model Registry is not used, what the owner would miss learning, and whether it can be used at zero cost.
 
@@ -33,5 +33,6 @@ Before Sprint 5, explain why MLflow's Model Registry is not used, what the owner
 - Replay and live results stay in separate schemas.
 - Store UTC. Use `America/Edmonton` with pinned `tzdata`. Alberta is permanently UTC−6 from mid-2026; earlier years change clocks.
 - Live promotion needs the owner's approval by default.
+- LightGBM does not run on Vercel: never add it to `api/`.
 - Free services only. No Azure, AWS or GCP. No Docker before the optional last sprint. No Prefect.
 - AESO's forecast is revised during the day; compare only with a copy saved at issue time (requirements 4.4).

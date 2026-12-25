@@ -117,7 +117,7 @@ The thresholds are starting guesses. Replay is where we tune them.
 
 ### 4.7 API and dashboard
 
-- **D1** FastAPI serves stored results. Scheduled jobs make the forecasts; the API does not train.
+- **D1** FastAPI serves stored results. Scheduled jobs make the forecasts; the API does not train or run models, and does not include LightGBM.
 - **D2** The Next.js dashboard in `/dashboard` is read-only: recent actual demand, your forecast, AESO's forecast, summary scores, champion history, and the age of the last run.
 - **D3** No download feature. Endpoints returning AESO values require a server-side token held by the dashboard and return at most the last 14 days.
 - **D4** The dashboard credits AESO and Open-Meteo, keeps AESO's copyright notice, and says it is a non-commercial learning project.
@@ -166,7 +166,7 @@ Why this way:
 
 | Risk | Plan |
 |---|---|
-| LightGBM may fail on Vercel (a missing system library, reported by one project) | Test app in `api/`; deployment result pending. The API does not need LightGBM to serve stored results |
+| **Confirmed 2026-12-24:** LightGBM cannot load on Vercel (`libgomp.so.1` is missing) | Keep LightGBM out of the API (D1). Forecasts are made in GitHub Actions, where it works |
 | GitHub schedules can run late | Issue time is passed in; late runs are marked (C4) |
 | GitHub disables schedules in public repositories after 60 days without activity | Dashboard shows age of last run; re-enable by hand |
 | Neon free plan (its FAQ lists 1 GB storage and 100 compute-hours a month per project) | 7.8 MB used now; expected data is well within it |

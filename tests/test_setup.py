@@ -5,6 +5,8 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import httpx
+import lightgbm as lgb
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -82,12 +84,24 @@ def test_alberta_offset(day, hours):
     assert offset.total_seconds() / 3600 == hours
 
 
-def test_api_trains_and_predicts():
+def test_api_health():
     spec = spec_from_file_location("api_app", ROOT / "api" / "app.py")
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
-    body = TestClient(module.app).get("/health/lightgbm").json()
-    assert body["ok"] is True, body
+    assert TestClient(module.app).get("/health").json() == {"ok": True}
+
+
+def test_hosted_api_does_not_depend_on_lightgbm():
+    """Vercel lacks libgomp.so.1, so adding LightGBM there would break the API."""
+    assert "lightgbm" not in pins(ROOT / "api" / "requirements.txt")
+    assert "import lightgbm" not in (ROOT / "api" / "app.py").read_text(encoding="utf-8")
+
+
+def test_lightgbm_trains_where_forecasts_are_made():
+    x = np.arange(200, dtype=float).reshape(-1, 1)
+    data = lgb.Dataset(x, 2 * x[:, 0])
+    model = lgb.train({"objective": "regression", "verbose": -1}, data, 20)
+    assert model.predict(np.array([[150.0]]))[0] > model.predict(np.array([[50.0]]))[0]
 
 
 def pins(path):

@@ -1,8 +1,5 @@
 # Only what the hosted API needs. Keep versions equal to ../requirements.txt (a test checks this).
 fastapi==0.168.4
-lightgbm==4.7.0
-numpy==2.5.5
 pydantic==2.14.4
 pydantic_core==2.50.5
-scipy==1.18.1
 starlette==1.11.2
