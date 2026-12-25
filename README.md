@@ -23,6 +23,9 @@ Copy-Item .env.example .env   # only if you have no .env yet; then fill it in
 .\.venv\Scripts\python.exe -m gridcast.check        # can we reach Neon, AESO and Open-Meteo?
 .\.venv\Scripts\python.exe -m gridcast.probe_aeso   # what does the AESO API actually return?
 .\.venv\Scripts\python.exe -m pytest                # tests (no network, no secrets)
+.\.venv\Scripts\python.exe -m gridcast.backfill     # load history into Neon (safe to re-run)
+.\.venv\Scripts\python.exe -m gridcast.quality      # missing hours and odd values
+.\.venv\Scripts\python.exe -m gridcast.show --as-of "2024-01-12 08:00"   # what was known then
 ```
 
 ## Hosted API (Vercel)

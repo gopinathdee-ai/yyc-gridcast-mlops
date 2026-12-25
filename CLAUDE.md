@@ -5,7 +5,7 @@ A non-commercial MLOps learning project: forecast Alberta Internal Load for the 
 - Requirements: [docs/requirements.md](docs/requirements.md)
 - Sprint plan and progress tracker: [docs/sprint-plan.md](docs/sprint-plan.md)
 
-**Current state:** documents approved 2026-12-24. Sprint 1 is done. Wait for approval before each later sprint.
+**Current state:** documents approved 2026-12-24. Sprints 1 and 2 are done. Wait for approval before each later sprint.
 
 Before Sprint 5, explain why MLflow's Model Registry is not used, what the owner would miss learning, and whether it can be used at zero cost.
 

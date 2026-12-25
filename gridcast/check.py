@@ -5,37 +5,20 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 
 import httpx
-import psycopg
 
 from gridcast import ALBERTA
 from gridcast.aeso import SourceError, fetch_actual_forecast
 from gridcast.config import Settings, load_settings
+from gridcast.db import connect
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 
 def check_neon(settings: Settings) -> str:
-    url = settings.database_url
-    if not url:
-        raise SourceError("DATABASE_URL is empty in .env")
-    if not url.startswith(("postgresql://", "postgres://")):
-        raise SourceError("DATABASE_URL must start with postgresql:// (no 'psql' or quotes)")
-    try:
-        with psycopg.connect(url, connect_timeout=30) as conn:
-            version, size = conn.execute(
-                "select current_setting('server_version'), pg_database_size(current_database())"
-            ).fetchone()
-    except psycopg.Error as exc:
-        # The driver's message can include the host and user name, so only classify it.
-        text = str(exc).lower()
-        reasons = {
-            "password authentication": "wrong user name or password",
-            "translate host name": "host name not found",
-            "resolve host": "host name not found",
-            "timeout": "timed out",
-        }
-        reason = next((r for needle, r in reasons.items() if needle in text), type(exc).__name__)
-        raise SourceError(f"could not connect: {reason}") from None
+    with connect(settings.database_url) as conn:
+        version, size = conn.execute(
+            "select current_setting('server_version'), pg_database_size(current_database())"
+        ).fetchone()
     return f"Postgres {version}, {size / 1_000_000:.1f} MB used"
 
 

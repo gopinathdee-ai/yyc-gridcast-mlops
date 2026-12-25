@@ -49,7 +49,7 @@ Checked on 2026-12-24, including with our API key. "Unverified" items are tested
 
 - Free limits: 10,000 calls a day, 5,000 an hour, 600 a minute. Non-commercial only; credit required (CC BY 4.0).
 - Stitched Historical Forecast has no gaps for temperature, wind or solar since 2018.
-- Unverified: the exact meaning of the "previous day" offsets. The archive can respond very slowly, so backfills must retry.
+- `previous_day1` is the value predicted 24 hours before the target hour ([docs](https://open-meteo.com/en/docs/previous-runs-api)). Unverified: the 6-hour publication delay in T5. The archive can respond very slowly, so backfills must retry.
 
 ### 3.3 Alberta time
 
@@ -82,7 +82,7 @@ Alberta reportedly moved to permanent UTC−6 in June 2026; AESO's data shows no
 - **M1 Replay:** steps through history one issue time at a time, running the same code as live, with the same as-of rules.
   - Initial training data: March 2021 (weather starts on the 24th) to December 2023. Under P1 and P2 the first model trains on data up to early December and is judged on the last 28 days of 2023.
   - Replay: 1 January 2024 to yesterday. The first replay is possible in Sprint 6.
-  - **Open decision (before Sprint 2 ends):** how to handle the weather limits in 3.2. Proposed: keep these dates; use temperature as the only weather input at first; fill 1–18 January 2024 and the December gap from Historical Forecast, mark those rows, and label their scores as optimistic.
+  - Weather (decided 2026-12-24): temperature is the only weather input at first. Where a day-ahead value is missing, a stitched Historical Forecast value stands in, stored separately and marked; scores on those hours are labelled optimistic.
 - **M2 Live:** runs on current data and stores what it fetched.
 - **M3** Replay and live results are kept in separate database schemas. Each replay has a run ID.
 - **M4** Replay limitation: it uses the latest values of actual demand, since earlier versions of history are not available.
@@ -179,7 +179,7 @@ Why this way:
 |---|---|
 | Weather locations | Calgary, Edmonton, Fort McMurray, Red Deer, Lethbridge, Grande Prairie, Medicine Hat, weighted roughly by population |
 | Weather model | GFS, for the longer history; GEM is a later experiment |
-| Weather inputs | Proposed: temperature only at first (see M1); humidity, wind, solar and cloud as a later experiment |
+| Weather inputs | Temperature only at first (see M1); humidity, wind, solar and cloud as a later experiment |
 | Issue time | 08:00 Alberta, once a day |
 | Replay start | 2024-01-01 |
 | Judging window / required improvement | 28 days / 2% |

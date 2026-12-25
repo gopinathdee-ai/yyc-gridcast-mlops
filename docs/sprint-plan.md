@@ -15,7 +15,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 |---|---|---|---|
 | 0 | Planning | Requirements first | Done (approved 2026-12-24) |
 | 1 | Setup and early risk tests | Reproducible environments and secrets | Done (2026-12-24) |
-| 2 | Data pipeline | Point-in-time data and validation | Not started |
+| 2 | Data pipeline | Point-in-time data and validation | Done (2026-12-24) |
 | 3 | Baseline and evaluation | Benchmarks and data versioning | Not started |
 | 4 | First model | Experiment tracking | Not started |
 | 5 | Registry and promotion | Gated releases and rollback | Not started |
@@ -38,7 +38,7 @@ Requirements: [requirements.md](requirements.md). Codes like T4 or P3 refer to i
 
 ### Sprint 2: data pipeline
 - **Build:** database tables; backfill of demand, AESO forecast and weather forecasts; the as-of access layer (T1–T6); data quality checks; time-change tests.
-- **You decide:** how to handle the weather gaps (requirements M1).
+- **Decided:** temperature is the only weather input at first; gaps are filled with stitched forecasts and marked (requirements M1).
 - **You run:** a backfill, then an inspection command for any as-of time.
 - **Done when:** history is loaded, missing hours are reported, and tests show nothing later than the as-of time is returned.
 - **Experiment:** inspect the data as of 08:00 and 09:00 on one day and compare.
