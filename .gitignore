@@ -1,0 +1,20 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Local environment and data: never commit
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+mlruns/
+mlflow.db
+# Raw AESO data must never be committed
+data/
+*.csv
+*.parquet
+node_modules/
+.next/
+.vercel/
